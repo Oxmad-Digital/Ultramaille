@@ -10,6 +10,15 @@ export type PageViewInput = {
   visitorHash: string;
 };
 
+export type StatsBucket = "hour" | "day" | "month" | "year";
+
+const BUCKET_SQL: Record<StatsBucket, string> = {
+  hour: "to_char(created_at AT TIME ZONE 'UTC', 'HH24')",
+  day: "day",
+  month: "substr(day, 1, 7)",
+  year: "substr(day, 1, 4)",
+};
+
 export const pageViews = {
   async create(input: PageViewInput): Promise<{ _id: string; id: string }> {
     const [row] = await query(
@@ -30,8 +39,10 @@ export const pageViews = {
   },
 
   // Agrégats du tableau de bord sur les jours >= startDay ('YYYY-MM-DD').
-  async stats(startDay: string) {
+  // La série temporelle est regroupée par heure (UTC), jour, mois ou année.
+  async stats(startDay: string, bucket: StatsBucket = "day") {
     const p = [startDay];
+    const bucketExpr = BUCKET_SQL[bucket];
     const [
       [totals],
       daily,
@@ -48,8 +59,8 @@ export const pageViews = {
         p
       ),
       query(
-        "SELECT day, count(*) AS views, count(DISTINCT visitor_hash) AS visitors " +
-          "FROM page_views WHERE day >= $1 GROUP BY day ORDER BY day",
+        `SELECT ${bucketExpr} AS bucket, count(*) AS views, count(DISTINCT visitor_hash) AS visitors ` +
+          "FROM page_views WHERE day >= $1 GROUP BY bucket ORDER BY bucket",
         p
       ),
       query(
@@ -82,7 +93,7 @@ export const pageViews = {
     return {
       totalViews: count(totals?.views),
       totalVisitors: count(totals?.visitors),
-      daily: daily.map((r) => ({ day: text(r.day), views: count(r.views), visitors: count(r.visitors) })),
+      daily: daily.map((r) => ({ day: text(r.bucket), views: count(r.views), visitors: count(r.visitors) })),
       topPages: topPages.map((r) => ({ path: text(r.path), views: count(r.views) })),
       topReferrers: topReferrers.map((r) => ({ referrer: text(r.referrer), views: count(r.views) })),
       directViews: count(direct?.n),

@@ -14,21 +14,49 @@ const PLOT_HEIGHT = HEIGHT - MARGIN.top - MARGIN.bottom;
 const VIEWS_COLOR = "#e0a338";
 const VISITORS_COLOR = "#3a6ea5";
 
-function niceMax(max: number) {
-  if (max <= 0) return 4;
+// Échelle « ronde » à pas entier (on compte des vues) : évite les graduations
+// fractionnaires qui, arrondies, donneraient des doublons (0, 1, 1, 2…).
+function niceScale(max: number) {
+  if (max <= 0) return { max: 4, step: 1 };
   const rawStep = max / 4;
   const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
   const norm = rawStep / mag;
   const niceNorm = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
-  const step = niceNorm * mag;
-  return Math.ceil(max / step) * step;
+  const step = Math.max(1, niceNorm * mag);
+  return { max: Math.ceil(max / step) * step, step };
 }
+
+type Bucket = "hour" | "day" | "month" | "year";
 
 function formatDate(day: string, opts: Intl.DateTimeFormatOptions) {
-  return new Date(day).toLocaleDateString("fr-FR", opts);
+  return new Date(day).toLocaleDateString("fr-FR", { ...opts, timeZone: "UTC" });
 }
 
-export default function DailyTrafficChart({ daily }: { daily: DailyPoint[] }) {
+// Libellé court (axe) et long (infobulle) selon la granularité.
+function formatKey(key: string, bucket: Bucket, long: boolean) {
+  switch (bucket) {
+    case "hour":
+      return long ? `${key}h – ${key}h59` : `${key}h`;
+    case "day":
+      return long
+        ? formatDate(key, { weekday: "short", day: "2-digit", month: "long" })
+        : formatDate(key, { day: "2-digit", month: "2-digit" });
+    case "month":
+      return long
+        ? formatDate(`${key}-01`, { month: "long", year: "numeric" })
+        : formatDate(`${key}-01`, { month: "short", year: "2-digit" });
+    case "year":
+      return key;
+  }
+}
+
+export default function DailyTrafficChart({
+  daily,
+  bucket = "day",
+}: {
+  daily: DailyPoint[];
+  bucket?: Bucket;
+}) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [pointer, setPointer] = useState<{ x: number; y: number; wrapWidth: number } | null>(null);
@@ -37,7 +65,7 @@ export default function DailyTrafficChart({ daily }: { daily: DailyPoint[] }) {
 
   const { xAt, yAt, viewsPath, visitorsPath, ticks, labelIndices } = useMemo(() => {
     const dataMax = Math.max(1, ...daily.map((d) => Math.max(d.views, d.visitors)));
-    const max = niceMax(dataMax);
+    const { max, step: tickStep } = niceScale(dataMax);
 
     const xAt = (i: number) => (n <= 1 ? MARGIN.left + PLOT_WIDTH / 2 : MARGIN.left + (i / (n - 1)) * PLOT_WIDTH);
     const yAt = (v: number) => MARGIN.top + PLOT_HEIGHT - (v / max) * PLOT_HEIGHT;
@@ -45,8 +73,7 @@ export default function DailyTrafficChart({ daily }: { daily: DailyPoint[] }) {
     const toPath = (key: "views" | "visitors") =>
       daily.map((d, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(d[key]).toFixed(1)}`).join(" ");
 
-    const tickCount = 4;
-    const ticks = Array.from({ length: tickCount + 1 }, (_, i) => Math.round((max / tickCount) * i));
+    const ticks = Array.from({ length: Math.round(max / tickStep) + 1 }, (_, i) => i * tickStep);
 
     const step = Math.max(1, Math.ceil(n / 6));
     const labelIndices = daily
@@ -116,7 +143,7 @@ export default function DailyTrafficChart({ daily }: { daily: DailyPoint[] }) {
               className={styles.axisTick}
               textAnchor="middle"
             >
-              {formatDate(daily[i].day, { day: "2-digit", month: "2-digit" })}
+              {formatKey(daily[i].day, bucket, false)}
             </text>
           ))}
 
@@ -164,7 +191,7 @@ export default function DailyTrafficChart({ daily }: { daily: DailyPoint[] }) {
               top: Math.max(0, pointer.y - 44),
             }}
           >
-            <div className={styles.tooltipDate}>{formatDate(hovered.day, { weekday: "short", day: "2-digit", month: "long" })}</div>
+            <div className={styles.tooltipDate}>{formatKey(hovered.day, bucket, true)}</div>
             <div className={styles.tooltipRow}>
               <span className={styles.tooltipKey} style={{ background: VIEWS_COLOR }} />
               <span className={styles.tooltipValue}>{hovered.views.toLocaleString("fr-FR")}</span>

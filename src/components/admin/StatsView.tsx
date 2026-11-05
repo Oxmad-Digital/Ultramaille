@@ -3,6 +3,24 @@ import DailyTrafficChart from "./DailyTrafficChart";
 import MagnitudeBarList from "./MagnitudeBarList";
 import StatsWorldMap from "./StatsWorldMap";
 import { countryLabel } from "@/lib/country-label";
+import Link from "next/link";
+
+export type StatsPeriod = "today" | "month" | "year" | "all";
+type Bucket = "hour" | "day" | "month" | "year";
+
+const PERIOD_OPTIONS: { value: StatsPeriod; label: string; kpi: string }[] = [
+  { value: "today", label: "Aujourd'hui", kpi: "aujourd'hui" },
+  { value: "month", label: "30 jours", kpi: "30 j" },
+  { value: "year", label: "12 mois", kpi: "12 mois" },
+  { value: "all", label: "Tout", kpi: "total" },
+];
+
+const CHART_TITLES: Record<Bucket, string> = {
+  hour: "Trafic par heure (UTC)",
+  day: "Trafic quotidien",
+  month: "Trafic mensuel",
+  year: "Trafic annuel",
+};
 
 type DailyPoint = { day: string; views: number; visitors: number };
 type TopPage = { path: string; views: number };
@@ -39,6 +57,8 @@ export default function StatsView({
   topCountries,
   avgDurationMs,
   rangeDays,
+  bucket,
+  period,
 }: {
   totalViews: number;
   totalVisitors: number;
@@ -50,14 +70,31 @@ export default function StatsView({
   topCountries: TopCountry[];
   avgDurationMs: number | null;
   rangeDays: number;
+  bucket: Bucket;
+  period: StatsPeriod;
 }) {
   const avgPerDay = rangeDays > 0 ? Math.round(totalViews / rangeDays) : 0;
+  const current = PERIOD_OPTIONS.find((o) => o.value === period) ?? PERIOD_OPTIONS[2];
 
   return (
     <div className={styles.wrap}>
+      <nav className={styles.periodFilter} aria-label="Période">
+        {PERIOD_OPTIONS.map((o) => (
+          <Link
+            key={o.value}
+            href={o.value === "year" ? "/admin/stats" : `/admin/stats?periode=${o.value}`}
+            className={o.value === period ? `${styles.periodLink} ${styles.periodActive}` : styles.periodLink}
+            aria-current={o.value === period ? "page" : undefined}
+            scroll={false}
+          >
+            {o.label}
+          </Link>
+        ))}
+      </nav>
+
       <div className={styles.kpiRow}>
         <div className={styles.kpiCard}>
-          <div className={styles.kpiLabel}>Vues ({rangeDays} j)</div>
+          <div className={styles.kpiLabel}>Vues ({current.kpi})</div>
           <div className={styles.kpiValue}>{totalViews.toLocaleString("fr-FR")}</div>
         </div>
         <div className={styles.kpiCard}>
@@ -75,8 +112,8 @@ export default function StatsView({
       </div>
 
       <div className={styles.card}>
-        <div className={styles.cardTitle}>Trafic quotidien</div>
-        <DailyTrafficChart daily={daily} />
+        <div className={styles.cardTitle}>{CHART_TITLES[bucket]}</div>
+        <DailyTrafficChart daily={daily} bucket={bucket} />
       </div>
 
       <div className={styles.threeCol}>
