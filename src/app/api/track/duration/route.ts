@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { isValidId } from "@/lib/http";
-import { pageViews } from "@/lib/repositories/pageViews";
+import { bufferDuration } from "@/lib/stats/buffer";
 import { verifyViewId } from "@/lib/trackingToken";
 import { getClientIp, memoryRateLimit, tooManyRequests } from "@/lib/rateLimit";
 
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  await pageViews.setDuration(id, Math.min(duration, MAX_DURATION_MS));
+  await bufferDuration(id, Math.min(duration, MAX_DURATION_MS));
 
   return NextResponse.json({ ok: true });
 }

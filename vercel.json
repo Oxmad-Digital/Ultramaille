@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "flush-stats": {
+      "schedule": "10 0 * * *",
+      "path": "/api/cron/flush-stats",
+      "requestMethod": "GET"
+    }
+  }
+}

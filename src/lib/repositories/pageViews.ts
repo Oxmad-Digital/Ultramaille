@@ -1,105 +1,139 @@
-import { query } from "@/lib/db";
+import { query, queryBatch, type Row } from "@/lib/db";
+import { emptyAgg, topCounts, type Agg, type BufferedView, type Rollup } from "@/lib/stats/agg";
 import { count, text } from "./rows";
 
-export type PageViewInput = {
-  day: string;
-  path: string;
-  referrer: string;
-  deviceType: string;
-  country: string;
-  visitorHash: string;
-};
+// Les vues ne sont plus écrites en base à chaque visite : elles s'accumulent dans un
+// tampon Redis (src/lib/stats/buffer.ts) et sont versées ici une fois par nuit.
 
-export type StatsBucket = "hour" | "day" | "month" | "year";
+// Insère les vues du tampon (idempotent : un flush rejoué ne crée pas de doublon) et
+// pose les durées arrivées après le flush précédent sur des vues déjà en base.
+const PERSIST_SQL = `
+WITH v AS (
+  SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(
+    id uuid, day text, path text, referrer text, device_type text, country text,
+    visitor_hash text, duration double precision, created_at timestamptz
+  )
+), ins AS (
+  INSERT INTO page_views (id, day, path, referrer, device_type, country, visitor_hash, duration, created_at)
+  SELECT id, day, path, referrer, device_type, country, visitor_hash, duration, created_at FROM v
+  ON CONFLICT (id) DO NOTHING
+  RETURNING 1
+), d AS (
+  SELECT * FROM jsonb_to_recordset($2::jsonb) AS x(id uuid, duration double precision)
+), upd AS (
+  UPDATE page_views p SET duration = d.duration FROM d
+  WHERE p.id = d.id AND p.duration IS NULL
+  RETURNING 1
+)
+SELECT (SELECT count(*) FROM ins) AS inserted, (SELECT count(*) FROM upd) AS updated`;
 
-const BUCKET_SQL: Record<StatsBucket, string> = {
-  hour: "to_char(created_at AT TIME ZONE 'UTC', 'HH24')",
-  day: "day",
-  month: "substr(day, 1, 7)",
-  year: "substr(day, 1, 4)",
-};
+// Agrégats par jour (jours complets uniquement), en une passe grâce aux GROUPING SETS.
+// Les colonnes étant NOT NULL, un NULL signale la dimension non regroupée.
+const ROLLUP_SQL = `
+SELECT day, path, referrer, device_type, country,
+  count(*) AS views,
+  count(DISTINCT visitor_hash) AS visitors,
+  coalesce(sum(duration) FILTER (WHERE duration > 0), 0) AS dur_sum,
+  count(*) FILTER (WHERE duration > 0) AS dur_n
+FROM page_views
+WHERE day < $1
+GROUP BY GROUPING SETS ((day), (day, path), (day, referrer), (day, device_type), (day, country))`;
+
+// Nombre de jours gardés au détail dans l'instantané (fenêtre « 30 jours » + marge).
+const ROLLUP_DAYS = 35;
+const MAX_REFERRERS = 200;
+
+function daysBefore(day: string, n: number) {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - n);
+  return d.toISOString().slice(0, 10);
+}
+
+function buildRollup(rows: Row[], today: string): Rollup {
+  const byDay = new Map<string, Agg>();
+  const get = (day: string) => {
+    let a = byDay.get(day);
+    if (!a) byDay.set(day, (a = emptyAgg()));
+    return a;
+  };
+
+  for (const r of rows) {
+    const a = get(text(r.day));
+    const views = count(r.views);
+    if (r.path != null) a.paths[text(r.path)] = views;
+    else if (r.referrer != null) {
+      if (r.referrer === "") a.direct = views;
+      else a.referrers[text(r.referrer)] = views;
+    } else if (r.device_type != null) a.devices[text(r.device_type)] = views;
+    else if (r.country != null) {
+      if (r.country !== "") a.countries[text(r.country)] = views;
+    } else {
+      a.views = views;
+      a.visitors = count(r.visitors);
+      a.durSum = Number(r.dur_sum ?? 0);
+      a.durN = count(r.dur_n);
+    }
+  }
+
+  const firstKept = daysBefore(today, ROLLUP_DAYS);
+  const days: Record<string, Agg> = {};
+  const months: Record<string, Agg> = {};
+  for (const [day, agg] of byDay) {
+    if (day >= firstKept) days[day] = agg;
+    const m = (months[day.slice(0, 7)] ??= emptyAgg());
+    m.views += agg.views;
+    m.visitors += agg.visitors;
+    m.direct += agg.direct;
+    m.durSum += agg.durSum;
+    m.durN += agg.durN;
+    for (const [field, from] of [
+      ["paths", agg.paths],
+      ["referrers", agg.referrers],
+      ["devices", agg.devices],
+      ["countries", agg.countries],
+    ] as const) {
+      for (const [k, v] of Object.entries(from)) m[field][k] = (m[field][k] ?? 0) + v;
+    }
+  }
+  for (const m of Object.values(months)) m.referrers = topCounts(m.referrers, MAX_REFERRERS);
+
+  return { generatedFor: today, days, months };
+}
 
 export const pageViews = {
-  async create(input: PageViewInput): Promise<{ _id: string; id: string }> {
-    const [row] = await query(
-      "INSERT INTO page_views (day, path, referrer, device_type, country, visitor_hash) " +
-        "VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
-      [input.day, input.path, input.referrer, input.deviceType, input.country, input.visitorHash]
-    );
-    const id = String(row.id);
-    return { _id: id, id };
-  },
+  // Verse le tampon puis recalcule l'instantané : une seule requête HTTP vers Neon,
+  // donc un seul réveil de la base par nuit.
+  async persistAndRollup(
+    views: BufferedView[],
+    lateDurations: { id: string; duration: number }[],
+    today: string
+  ) {
+    const rows = views.map((v) => ({
+      id: v.id,
+      day: v.day,
+      path: v.path,
+      referrer: v.referrer,
+      device_type: v.deviceType,
+      country: v.country,
+      visitor_hash: v.visitorHash,
+      duration: v.duration ?? null,
+      created_at: new Date(v.ts).toISOString(),
+    }));
 
-  // Écrite une seule fois : un jeton rejoué ne peut pas réécrire la durée.
-  async setDuration(id: string, duration: number) {
-    await query("UPDATE page_views SET duration = $2 WHERE id = $1 AND duration IS NULL", [
-      id,
-      duration,
-    ]);
-  },
-
-  // Agrégats du tableau de bord sur les jours >= startDay ('YYYY-MM-DD').
-  // La série temporelle est regroupée par heure (UTC), jour, mois ou année.
-  async stats(startDay: string, bucket: StatsBucket = "day") {
-    const p = [startDay];
-    const bucketExpr = BUCKET_SQL[bucket];
-    const [
-      [totals],
-      daily,
-      topPages,
-      topReferrers,
-      [direct],
-      deviceTypes,
-      topCountries,
-      [duration],
-    ] = await Promise.all([
-      query(
-        "SELECT count(*) AS views, count(DISTINCT visitor_hash) AS visitors " +
-          "FROM page_views WHERE day >= $1",
-        p
-      ),
-      query(
-        `SELECT ${bucketExpr} AS bucket, count(*) AS views, count(DISTINCT visitor_hash) AS visitors ` +
-          "FROM page_views WHERE day >= $1 GROUP BY bucket ORDER BY bucket",
-        p
-      ),
-      query(
-        "SELECT path, count(*) AS views FROM page_views WHERE day >= $1 " +
-          "GROUP BY path ORDER BY views DESC LIMIT 10",
-        p
-      ),
-      query(
-        "SELECT referrer, count(*) AS views FROM page_views WHERE day >= $1 AND referrer <> '' " +
-          "GROUP BY referrer ORDER BY views DESC LIMIT 10",
-        p
-      ),
-      query("SELECT count(*) AS n FROM page_views WHERE day >= $1 AND referrer = ''", p),
-      query(
-        "SELECT device_type, count(*) AS views FROM page_views WHERE day >= $1 " +
-          "GROUP BY device_type ORDER BY views DESC",
-        p
-      ),
-      query(
-        "SELECT country, count(*) AS views FROM page_views WHERE day >= $1 AND country <> '' " +
-          "GROUP BY country ORDER BY views DESC",
-        p
-      ),
-      query(
-        "SELECT avg(duration) AS avg FROM page_views WHERE day >= $1 AND duration > 0",
-        p
-      ),
+    const [[result], rollupRows] = await queryBatch([
+      { text: PERSIST_SQL, params: [JSON.stringify(rows), JSON.stringify(lateDurations)] },
+      { text: ROLLUP_SQL, params: [today] },
     ]);
 
     return {
-      totalViews: count(totals?.views),
-      totalVisitors: count(totals?.visitors),
-      daily: daily.map((r) => ({ day: text(r.bucket), views: count(r.views), visitors: count(r.visitors) })),
-      topPages: topPages.map((r) => ({ path: text(r.path), views: count(r.views) })),
-      topReferrers: topReferrers.map((r) => ({ referrer: text(r.referrer), views: count(r.views) })),
-      directViews: count(direct?.n),
-      deviceTypes: deviceTypes.map((r) => ({ deviceType: text(r.device_type), views: count(r.views) })),
-      topCountries: topCountries.map((r) => ({ country: text(r.country), views: count(r.views) })),
-      avgDuration: duration?.avg === null || duration?.avg === undefined ? null : Number(duration.avg),
+      inserted: count(result?.inserted),
+      updated: count(result?.updated),
+      rollup: buildRollup(rollupRows, today),
     };
+  },
+
+  // Instantané seul (premier affichage avant toute exécution du flush nocturne).
+  async rollup(today: string) {
+    return buildRollup(await query(ROLLUP_SQL, [today]), today);
   },
 };

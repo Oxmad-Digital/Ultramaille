@@ -37,3 +37,11 @@ export async function withTransaction<T>(fn: (client: PoolClient) => Promise<T>)
     await pool.end();
   }
 }
+
+// Plusieurs requêtes envoyées en UNE seule requête HTTP, exécutées dans une même
+// transaction : chaque requête voit les écritures des précédentes.
+export async function queryBatch(queries: { text: string; params?: unknown[] }[]): Promise<Row[][]> {
+  httpClient ??= neon(databaseUrl());
+  const sql = httpClient;
+  return (await sql.transaction(queries.map((q) => sql.query(q.text, q.params ?? [])))) as Row[][];
+}

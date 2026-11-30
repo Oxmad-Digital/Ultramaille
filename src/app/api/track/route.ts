@@ -1,7 +1,7 @@
 import { NextResponse, userAgent } from "next/server";
 import type { NextRequest } from "next/server";
 import crypto from "crypto";
-import { pageViews } from "@/lib/repositories/pageViews";
+import { bufferView, utcDay } from "@/lib/stats/buffer";
 import { memoryRateLimit, tooManyRequests } from "@/lib/rateLimit";
 import { isTrackablePath } from "@/lib/site";
 import { signViewId, visitorPepper } from "@/lib/trackingToken";
@@ -58,7 +58,8 @@ export async function POST(request: NextRequest) {
     return tooManyRequests();
   }
 
-  const day = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const day = utcDay(now);
   const pepper = visitorPepper();
   const visitorHash = crypto
     .createHash("sha256")
@@ -68,7 +69,11 @@ export async function POST(request: NextRequest) {
 
   const country = request.headers.get("x-vercel-ip-country") ?? "";
 
-  const { id } = await pageViews.create({
+  // Tampon Redis : la base n'est pas réveillée à chaque visite (flush nocturne).
+  const id = crypto.randomUUID();
+  await bufferView({
+    id,
+    ts: now.getTime(),
     day,
     path,
     referrer,
