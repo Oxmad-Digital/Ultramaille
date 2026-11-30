@@ -79,11 +79,6 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "res.cloudinary.com",
-        pathname: "/wzetrnif/**",
-      },
-      {
-        protocol: "https",
         hostname: "media.ultramaille.com",
         pathname: "/uploads/**",
       },

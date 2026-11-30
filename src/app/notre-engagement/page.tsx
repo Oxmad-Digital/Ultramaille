@@ -9,8 +9,8 @@ import StitchedQuote from "@/components/StitchedQuote";
 import T from "@/components/T";
 import styles from "./page.module.css";
 
-const MEDECIN_IMG = "https://res.cloudinary.com/wzetrnif/image/upload/v1787855681/ultramaille-medecin_di2ymt.webp";
-const HERO_IMG = "https://res.cloudinary.com/wzetrnif/image/upload/v1787855471/ultramaille-cabinet-medical_mgffws.webp";
+const MEDECIN_IMG = "https://media.ultramaille.com/uploads/site/ultramaille-medecin_di2ymt.webp";
+const HERO_IMG = "https://media.ultramaille.com/uploads/site/ultramaille-cabinet-medical_mgffws.webp";
 
 const ENV_TAGS = [
   { fr: "Fibres naturelles", en: "Natural fibres" },
@@ -283,7 +283,7 @@ export default function NotreEngagementPage() {
             <div className={styles.envImgGrid}>
               <div className={styles.envImgCell}>
                 <Image
-                  src="https://res.cloudinary.com/wzetrnif/image/upload/v1787857484/1-purification-lavage-ultramaille-1024x683_ktvxw4.webp"
+                  src="https://media.ultramaille.com/uploads/site/1-purification-lavage-ultramaille-1024x683_ktvxw4.webp"
                   alt="Station de purification Ultramaille"
                   fill
                   className={styles.envImg}
@@ -291,7 +291,7 @@ export default function NotreEngagementPage() {
               </div>
               <div className={styles.envImgCell}>
                 <Image
-                  src="https://res.cloudinary.com/wzetrnif/image/upload/v1787857485/3-purification-ultramaille-1024x683_wdwmrd.webp"
+                  src="https://media.ultramaille.com/uploads/site/3-purification-ultramaille-1024x683_wdwmrd.webp"
                   alt="Traitement de l'eau Ultramaille"
                   fill
                   className={styles.envImg}
@@ -307,7 +307,7 @@ export default function NotreEngagementPage() {
           <div className={styles.communauteGrid}>
             <div className={styles.communauteImgWrap}>
               <Image
-                src="https://res.cloudinary.com/wzetrnif/image/upload/v1787855783/education-tous-droit-reussir-ultramaille_utlb30.webp"
+                src="https://media.ultramaille.com/uploads/site/education-tous-droit-reussir-ultramaille_utlb30.webp"
                 alt="Éducation — Ultramaille"
                 fill
                 className={styles.communauteImg}

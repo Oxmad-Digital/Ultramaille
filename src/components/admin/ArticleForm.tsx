@@ -12,18 +12,11 @@ import Youtube, { isValidYoutubeUrl } from "@tiptap/extension-youtube";
 import Placeholder from "@tiptap/extension-placeholder";
 import { TableKit } from "@tiptap/extension-table";
 import { slugify, estimateReadingMinutes, type LocalizedText } from "@/lib/blog";
-import { isCloudinaryUrl } from "@/lib/cloudinary";
 import { ACCEPTED_IMAGE_TYPES, uploadImage } from "@/lib/uploadImage";
 import MediaLibraryModal, { type MediaSelection } from "./MediaLibraryModal";
 import styles from "./ArticleForm.module.css";
 
 const EMPTY_LOCALIZED: LocalizedText = { fr: "", en: "" };
-
-// Image insérée dans le contenu : les URL Cloudinary reçoivent une transformation
-// (format auto, qualité auto, 1600 px). Les URL R2 sont servies telles quelles.
-function contentImageUrl(url: string) {
-  return isCloudinaryUrl(url) ? url.replace("/upload/", "/upload/f_auto,q_auto,w_1600/") : url;
-}
 
 type ArticleStatus = "draft" | "scheduled" | "published";
 
@@ -307,7 +300,7 @@ export default function ArticleForm({
 
     try {
       const uploaded = await uploadImage(file);
-      editor?.chain().focus().setImage({ src: contentImageUrl(uploaded.url) }).run();
+      editor?.chain().focus().setImage({ src: uploaded.url }).run();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Échec de l'upload de l'image");
     } finally {
@@ -321,7 +314,7 @@ export default function ArticleForm({
       setCoverImagePublicId(item.publicId);
       if (item.alt) setCoverImageAlt(item.alt);
     } else if (mediaModalTarget === "content") {
-      editor?.chain().focus().setImage({ src: contentImageUrl(item.url) }).run();
+      editor?.chain().focus().setImage({ src: item.url }).run();
     }
     setMediaModalTarget(null);
   }

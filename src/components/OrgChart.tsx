@@ -6,12 +6,12 @@ import { useLanguage } from "@/lib/language-context";
 import styles from "@/app/a-propos/page.module.css";
 
 const DIRECTEURS = [
-  { name: "Patricia WALLE", roleFr: "Directrice de Confection", roleEn: "Clothing Director", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849622/Patricia-WALLE-1_syxycn.webp" },
-  { name: "Zoltan BIRO", roleFr: "Directeur Industriel", roleEn: "Industrial Director", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849625/Zoltan-BIRO_chilyy.webp" },
-  { name: "Pascalle WYBO", roleFr: "Directrice Style & Relations Clients", roleEn: "Style & Client Relations Director", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849239/ultramaille-pascal-wybo_btnyn1.webp" },
-  { name: "Marc BOULNOIS", roleFr: "Directeur Administratif et Financier", roleEn: "Administrative & Financial Director", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849619/Marc-BOULNOIS_bncc3b.webp" },
-  { name: "RAKOTOMALALA Hary", roleFr: "Directeur Administratif et Financier", roleEn: "Administrative & Financial Director", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849623/RAKOTOMALALA-Hary_bbwdo7.webp" },
-  { name: "Mamy RANAIVOSON", roleFr: "Directeur Technique", roleEn: "Technical Director", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849619/Mamy-RANAIVOSON-1_c3lmv3.webp" },
+  { name: "Patricia WALLE", roleFr: "Directrice de Confection", roleEn: "Clothing Director", img: "https://media.ultramaille.com/uploads/site/Patricia-WALLE-1_syxycn.webp" },
+  { name: "Zoltan BIRO", roleFr: "Directeur Industriel", roleEn: "Industrial Director", img: "https://media.ultramaille.com/uploads/site/Zoltan-BIRO_chilyy.webp" },
+  { name: "Pascalle WYBO", roleFr: "Directrice Style & Relations Clients", roleEn: "Style & Client Relations Director", img: "https://media.ultramaille.com/uploads/site/ultramaille-pascal-wybo_btnyn1.webp" },
+  { name: "Marc BOULNOIS", roleFr: "Directeur Administratif et Financier", roleEn: "Administrative & Financial Director", img: "https://media.ultramaille.com/uploads/site/Marc-BOULNOIS_bncc3b.webp" },
+  { name: "RAKOTOMALALA Hary", roleFr: "Directeur Administratif et Financier", roleEn: "Administrative & Financial Director", img: "https://media.ultramaille.com/uploads/site/RAKOTOMALALA-Hary_bbwdo7.webp" },
+  { name: "Mamy RANAIVOSON", roleFr: "Directeur Technique", roleEn: "Technical Director", img: "https://media.ultramaille.com/uploads/site/Mamy-RANAIVOSON-1_c3lmv3.webp" },
 ];
 
 const RESPONSABLE_POLES = [
@@ -19,51 +19,51 @@ const RESPONSABLE_POLES = [
     poleFr: "Confection & Savoir-faire manuel",
     poleEn: "Craftsmanship & Manual Know-how",
     members: [
-      { name: "Lantonirina RAKOTOARISOA", roleFr: "Responsable Broderie et Crochet Main", roleEn: "Embroidery & Hand Crochet Manager", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849617/Lantonirina-RAKOTOARISOA_uwo1sg.webp" },
-      { name: "Fanjaniaina RASOAZANANAIVO", roleFr: "Responsable Tricotage Manuel", roleEn: "Manual Knitting Manager", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849613/Fanjaniaina-RASOAZANANAIVO-1_c0ebkb.webp" },
-      { name: "Hasinavalona RAZAFINJATOVO", roleFr: "Responsable Remaillage et Stitching", roleEn: "Remeshing & Stitching Manager", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849616/Hasinavalona-RAZAFINJATOVO_jfmou6.webp" },
-      { name: "Radonirina RASOLOFONIAINA", roleFr: "Responsable Packing", roleEn: "Packing Manager", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849622/Radonirina-RASOLOFONIAINA_sngdke.webp" },
+      { name: "Lantonirina RAKOTOARISOA", roleFr: "Responsable Broderie et Crochet Main", roleEn: "Embroidery & Hand Crochet Manager", img: "https://media.ultramaille.com/uploads/site/Lantonirina-RAKOTOARISOA_uwo1sg.webp" },
+      { name: "Fanjaniaina RASOAZANANAIVO", roleFr: "Responsable Tricotage Manuel", roleEn: "Manual Knitting Manager", img: "https://media.ultramaille.com/uploads/site/Fanjaniaina-RASOAZANANAIVO-1_c0ebkb.webp" },
+      { name: "Hasinavalona RAZAFINJATOVO", roleFr: "Responsable Remaillage et Stitching", roleEn: "Remeshing & Stitching Manager", img: "https://media.ultramaille.com/uploads/site/Hasinavalona-RAZAFINJATOVO_jfmou6.webp" },
+      { name: "Radonirina RASOLOFONIAINA", roleFr: "Responsable Packing", roleEn: "Packing Manager", img: "https://media.ultramaille.com/uploads/site/Radonirina-RASOLOFONIAINA_sngdke.webp" },
     ],
   },
   {
     poleFr: "Style & Merchandising",
     poleEn: "Style & Merchandising",
     members: [
-      { name: "Luce RANAIVO", roleFr: "Merchandiser", roleEn: "Merchandiser", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849618/Luce-RANAIVO-1_miozim.webp" },
-      { name: "Fitiavana RAMBELOTIANA", roleFr: "Merchandiser", roleEn: "Merchandiser", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849614/Fitiavana-RAMBELOTIANA_w6jguu.webp" },
-      { name: "Joelle RASAMIMANANA", roleFr: "Merchandiser", roleEn: "Merchandiser", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849616/Joelle-RASAMIMANANA-2023-09-25-ultramaille-NB-1_uhrfvm.webp" },
+      { name: "Luce RANAIVO", roleFr: "Merchandiser", roleEn: "Merchandiser", img: "https://media.ultramaille.com/uploads/site/Luce-RANAIVO-1_miozim.webp" },
+      { name: "Fitiavana RAMBELOTIANA", roleFr: "Merchandiser", roleEn: "Merchandiser", img: "https://media.ultramaille.com/uploads/site/Fitiavana-RAMBELOTIANA_w6jguu.webp" },
+      { name: "Joelle RASAMIMANANA", roleFr: "Merchandiser", roleEn: "Merchandiser", img: "https://media.ultramaille.com/uploads/site/Joelle-RASAMIMANANA-2023-09-25-ultramaille-NB-1_uhrfvm.webp" },
     ],
   },
   {
     poleFr: "Administration, Finance & Logistique",
     poleEn: "Administration, Finance & Logistics",
     members: [
-      { name: "Miora RANDRIAHAINGO", roleFr: "Responsable de Trésorerie", roleEn: "Treasury Manager", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849620/Miora-RANDRIAHAINGO-2023-09-25-ultramaille-NB-19_xfkwq7.webp" },
-      { name: "Onitiana RATOVAHOAKA", roleFr: "Responsable Comptabilité", roleEn: "Accounting Manager", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849621/Onitiana-RATOVAHOAKA-2023-09-25-ultramaille-NB-17-1_asbruk.webp" },
-      { name: "Christian ANDRIAKOTOMALALA", roleFr: "Responsable Approvisionnement", roleEn: "Supply Manager", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849612/Christian-ANDRIAKOTOMALALA_fre0a5.webp" },
-      { name: "Ranjanirina RABEMASO", roleFr: "Responsable Transit", roleEn: "Transit Manager", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849624/Ranjanirina-RABEMASO-2023-09-25-ultramaille-NB-23-1_qzaghq.webp" },
+      { name: "Miora RANDRIAHAINGO", roleFr: "Responsable de Trésorerie", roleEn: "Treasury Manager", img: "https://media.ultramaille.com/uploads/site/Miora-RANDRIAHAINGO-2023-09-25-ultramaille-NB-19_xfkwq7.webp" },
+      { name: "Onitiana RATOVAHOAKA", roleFr: "Responsable Comptabilité", roleEn: "Accounting Manager", img: "https://media.ultramaille.com/uploads/site/Onitiana-RATOVAHOAKA-2023-09-25-ultramaille-NB-17-1_asbruk.webp" },
+      { name: "Christian ANDRIAKOTOMALALA", roleFr: "Responsable Approvisionnement", roleEn: "Supply Manager", img: "https://media.ultramaille.com/uploads/site/Christian-ANDRIAKOTOMALALA_fre0a5.webp" },
+      { name: "Ranjanirina RABEMASO", roleFr: "Responsable Transit", roleEn: "Transit Manager", img: "https://media.ultramaille.com/uploads/site/Ranjanirina-RABEMASO-2023-09-25-ultramaille-NB-23-1_qzaghq.webp" },
     ],
   },
   {
     poleFr: "Digital & IT",
     poleEn: "Digital & IT",
     members: [
-      { name: "Tom WYBO", roleFr: "Chargé du Projet Digital", roleEn: "Digital Project Manager", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849239/ultramaille-tom-wybo_lupzbh.webp" },
-      { name: "Christophe Ulysse OTONIA", roleFr: "Responsable Informatique et RSE", roleEn: "IT & CSR Manager", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849612/Christophe-Ulysse-OTONIA_rxmnjp.webp" },
+      { name: "Tom WYBO", roleFr: "Chargé du Projet Digital", roleEn: "Digital Project Manager", img: "https://media.ultramaille.com/uploads/site/ultramaille-tom-wybo_lupzbh.webp" },
+      { name: "Christophe Ulysse OTONIA", roleFr: "Responsable Informatique et RSE", roleEn: "IT & CSR Manager", img: "https://media.ultramaille.com/uploads/site/Christophe-Ulysse-OTONIA_rxmnjp.webp" },
     ],
   },
   {
     poleFr: "Industriel & Technique",
     poleEn: "Industrial & Technical",
     members: [
-      { name: "Gilbert RAJOELISON", roleFr: "Responsable Machine Électronique", roleEn: "Electronic Machine Manager", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849614/Gilbert-RAJOELISON_nzrzjv.webp" },
+      { name: "Gilbert RAJOELISON", roleFr: "Responsable Machine Électronique", roleEn: "Electronic Machine Manager", img: "https://media.ultramaille.com/uploads/site/Gilbert-RAJOELISON_nzrzjv.webp" },
     ],
   },
 ];
 
 const ASSISTANTS = [
-  { name: "Harilala RAZAFINDRAKOTO", roleFr: "Coordinatrice", roleEn: "Coordinator", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849615/Harilala-RAZAFINDRAKOTO_pxnkzr.webp" },
-  { name: "Dina RATSIMBAZAFY", roleFr: "Assistante Directrice de Confection", roleEn: "Assistant to Sewing Director", img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787849612/Dina-RATSIMBAZAFY-1_urizqk.webp" },
+  { name: "Harilala RAZAFINDRAKOTO", roleFr: "Coordinatrice", roleEn: "Coordinator", img: "https://media.ultramaille.com/uploads/site/Harilala-RAZAFINDRAKOTO_pxnkzr.webp" },
+  { name: "Dina RATSIMBAZAFY", roleFr: "Assistante Directrice de Confection", roleEn: "Assistant to Sewing Director", img: "https://media.ultramaille.com/uploads/site/Dina-RATSIMBAZAFY-1_urizqk.webp" },
 ];
 
 const ORG_AVATAR_SIZE = {
@@ -188,7 +188,7 @@ export default function OrgChart() {
       <div className={styles.orgCeoNode}>
         <div className={`${styles.orgAvatarWrap} ${styles.orgAvatarLg}`}>
           <Image
-            src="https://res.cloudinary.com/wzetrnif/image/upload/v1787849239/ultramaille-frederic-wybo_jyxtbb.webp"
+            src="https://media.ultramaille.com/uploads/site/ultramaille-frederic-wybo_jyxtbb.webp"
             alt="Frédéric WYBO"
             fill
             sizes="168px"

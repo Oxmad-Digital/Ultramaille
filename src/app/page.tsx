@@ -10,7 +10,7 @@ import styles from "./page.module.css";
 const CRAFT_CARDS = [
   {
     number: "01",
-    img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787846211/tricotage-ultramaille-1_omlcpa.webp",
+    img: "https://media.ultramaille.com/uploads/site/tricotage-ultramaille-1_omlcpa.webp",
     alt: "Tricotage",
     titleFr: "Tricotage & maille fine",
     titleEn: "Knitting & fine gauge",
@@ -19,7 +19,7 @@ const CRAFT_CARDS = [
   },
   {
     number: "02",
-    img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787846457/broderie1-1024x683-ultramaille_kaelf_vbywpe.webp",
+    img: "https://media.ultramaille.com/uploads/site/broderie1-1024x683-ultramaille_kaelf_vbywpe.webp",
     alt: "Crochet",
     titleFr: "Crochet main & macramé",
     titleEn: "Hand crochet & macramé",
@@ -28,7 +28,7 @@ const CRAFT_CARDS = [
   },
   {
     number: "03",
-    img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787847770/Broderie-crochet-ultramaille_ah5g5h.webp",
+    img: "https://media.ultramaille.com/uploads/site/Broderie-crochet-ultramaille_ah5g5h.webp",
     alt: "Broderie",
     titleFr: "Broderie d'exception",
     titleEn: "Fine embroidery",
@@ -37,7 +37,7 @@ const CRAFT_CARDS = [
   },
   {
     number: "04",
-    img: "https://res.cloudinary.com/wzetrnif/image/upload/v1787843400/pressing-ultramaille-3_b127mz.webp",
+    img: "https://media.ultramaille.com/uploads/site/pressing-ultramaille-3_b127mz.webp",
     alt: "Teinture et finitions",
     titleFr: "Teinture & finitions",
     titleEn: "Dyeing & finishing",
@@ -53,7 +53,7 @@ export default function Home() {
 
       <section id="top" className={styles.hero}>
         <Image
-          src="https://res.cloudinary.com/wzetrnif/image/upload/v1787844955/ultramaille-machines-electroniques_vcjn4e.webp"
+          src="https://media.ultramaille.com/uploads/site/ultramaille-machines-electroniques_vcjn4e.webp"
           alt="Atelier de tricotage électronique Ultramaille"
           fill
           priority
@@ -112,7 +112,7 @@ export default function Home() {
         <div className={styles.heritageGrid}>
           <div className={styles.heritageImgWrap}>
             <Image
-              src="https://res.cloudinary.com/wzetrnif/image/upload/v1787845799/ultramaille-tricotage-mecanique_duofdi.webp"
+              src="https://media.ultramaille.com/uploads/site/ultramaille-tricotage-mecanique_duofdi.webp"
               alt="Tricotage manuel Ultramaille"
               fill
               className={styles.heritageImg}
@@ -346,7 +346,7 @@ export default function Home() {
             <div className={styles.certCard}>
               <div className={styles.certLogoWrap}>
                 <Image
-                  src="https://res.cloudinary.com/wzetrnif/image/upload/v1789752135/ultramaille-smeta-logo_gpnbip.jpg"
+                  src="https://media.ultramaille.com/uploads/site/ultramaille-smeta-logo_gpnbip.jpg"
                   alt="SMETA"
                   width={160}
                   height={91}
@@ -362,7 +362,7 @@ export default function Home() {
             <div className={styles.certCard}>
               <div className={styles.certLogoWrap}>
                 <Image
-                  src="https://res.cloudinary.com/wzetrnif/image/upload/v1789752134/ultramaille-QIMA-Logo_rysbbi.png"
+                  src="https://media.ultramaille.com/uploads/site/ultramaille-QIMA-Logo_rysbbi.png"
                   alt="QIMA"
                   width={160}
                   height={84}

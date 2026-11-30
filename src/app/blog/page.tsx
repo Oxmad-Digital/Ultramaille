@@ -76,7 +76,7 @@ export default async function BlogPage() {
 
       <section className={styles.hero}>
         <Image
-          src="https://res.cloudinary.com/wzetrnif/image/upload/v1787856491/background-pull-ultramaille_oi1dox.webp"
+          src="https://media.ultramaille.com/uploads/site/background-pull-ultramaille_oi1dox.webp"
           alt="Atelier Ultramaille"
           fill
           priority

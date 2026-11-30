@@ -103,7 +103,7 @@ export default function NotreExpertisePage() {
 
       <section id="top" className={styles.hero}>
         <Image
-          src="https://res.cloudinary.com/wzetrnif/image/upload/v1787850551/teinture-ultramaille_jzz3ea.webp"
+          src="https://media.ultramaille.com/uploads/site/teinture-ultramaille_jzz3ea.webp"
           alt="Teinture Ultramaille"
           fill
           priority
@@ -250,7 +250,7 @@ export default function NotreExpertisePage() {
             <div className={styles.beePhotos}>
               <div className={styles.beePhotoMain}>
                 <Image
-                  src="https://res.cloudinary.com/wzetrnif/image/upload/v1787850772/bureau-etude-ultramaille-logiciel_u5bpnc.webp"
+                  src="https://media.ultramaille.com/uploads/site/bureau-etude-ultramaille-logiciel_u5bpnc.webp"
                   alt="Patronage digital sur logiciel de tricot"
                   fill
                   sizes="(max-width: 900px) 100vw, 40vw"
@@ -259,7 +259,7 @@ export default function NotreExpertisePage() {
               </div>
               <div className={styles.beePhotoSecondary}>
                 <Image
-                  src="https://res.cloudinary.com/wzetrnif/image/upload/v1787851263/ultramaille-echantillon-machine-a-coudre_xiuiu4.webp"
+                  src="https://media.ultramaille.com/uploads/site/ultramaille-echantillon-machine-a-coudre_xiuiu4.webp"
                   alt="Montage d'un échantillon à la main"
                   fill
                   sizes="(max-width: 900px) 100vw, 24vw"
@@ -276,7 +276,7 @@ export default function NotreExpertisePage() {
           <div className={styles.showroomGrid}>
             <div className={styles.showroomPhoto}>
               <Image
-                src="https://res.cloudinary.com/wzetrnif/image/upload/v1787851410/show-room-ultramaille_ktbqfw.webp"
+                src="https://media.ultramaille.com/uploads/site/show-room-ultramaille_ktbqfw.webp"
                 alt="Show room Ultramaille"
                 fill
                 sizes="(max-width: 900px) 100vw, 48vw"

@@ -39,7 +39,7 @@ export default function AProposPage() {
 
       <section id="top" className={styles.hero}>
         <Image
-          src="https://res.cloudinary.com/wzetrnif/image/upload/v1787848769/remaillage-ultramaille_yorfz9.webp"
+          src="https://media.ultramaille.com/uploads/site/remaillage-ultramaille_yorfz9.webp"
           alt="Remaillage Ultramaille"
           fill
           priority
@@ -227,10 +227,10 @@ export default function AProposPage() {
         <div className={styles.videoWrap}>
           <LazyVideo
             className={styles.video}
-            // Version 1280 px transcodée par Cloudinary (~37 Mo contre 76 Mo pour l'original)
+            // Version 1280 px de la vidéo (~37 Mo contre 76 Mo pour l'original)
             // et image d'aperçu tirée de la vidéo (l'image à 0 s est noire).
-            src="https://res.cloudinary.com/wzetrnif/video/upload/w_1280,q_auto,f_mp4/v1789751897/Ultramaille-presentation_lcehb4.mp4"
-            poster="https://res.cloudinary.com/wzetrnif/video/upload/so_3,f_jpg,w_1280,q_auto/v1789751897/Ultramaille-presentation_lcehb4.jpg"
+            src="https://media.ultramaille.com/uploads/site/Ultramaille-presentation_lcehb4.mp4"
+            poster="https://media.ultramaille.com/uploads/site/Ultramaille-presentation_lcehb4.jpg"
             label="Présentation vidéo d'Ultramaille"
           />
         </div>
