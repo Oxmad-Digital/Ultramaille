@@ -180,3 +180,26 @@ CREATE TABLE IF NOT EXISTS rate_limits (
 );
 
 CREATE INDEX IF NOT EXISTS rate_limits_expires_at_idx ON rate_limits (expires_at);
+
+-- ---------------------------------------------------------------------------
+-- contact_requests (demandes reçues via le formulaire de contact)
+-- Conservées 3 ans après la dernière action (voir /confidentialite), puis purgées.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS contact_requests (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name       text NOT NULL,
+  company    text NOT NULL DEFAULT '',
+  email      text NOT NULL,
+  phone      text NOT NULL DEFAULT '',
+  message    text NOT NULL,
+  status     text NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'in_progress', 'done')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS contact_requests_created_at_idx ON contact_requests (created_at DESC);
+CREATE INDEX IF NOT EXISTS contact_requests_updated_at_idx ON contact_requests (updated_at);
+
+CREATE OR REPLACE TRIGGER contact_requests_set_updated_at
+  BEFORE UPDATE ON contact_requests
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();

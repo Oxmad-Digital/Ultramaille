@@ -76,8 +76,14 @@ export default function ConfidentialitePage() {
             </li>
             <li>
               <T
-                fr="Conservation : votre message n'est pas enregistré sur le site ; il nous est transmis par email. Il est conservé dans notre messagerie pendant 3 ans au plus après notre dernier échange, sauf si une relation commerciale s'ensuit."
-                en="Retention: your message is not stored on the website; it is sent to us by email. It is kept in our mailbox for at most 3 years after our last exchange, unless a business relationship follows."
+                fr="Accès : votre message nous est transmis par email et enregistré dans la base de données du site, où il n'est consultable que par les membres habilités de l'équipe, depuis un espace d'administration protégé par mot de passe."
+                en="Access: your message is sent to us by email and stored in the website's database, where it can only be viewed by authorised team members through a password-protected administration area."
+              />
+            </li>
+            <li>
+              <T
+                fr="Conservation : 3 ans au plus après notre dernier échange, puis suppression automatique de la base du site ; il en va de même pour la copie reçue dans notre messagerie. Ce délai peut être prolongé si une relation commerciale s'ensuit. Vous pouvez demander l'effacement de votre message à tout moment."
+                en="Retention: at most 3 years after our last exchange, after which it is automatically deleted from the website's database; the same applies to the copy received in our mailbox. This period may be extended if a business relationship follows. You can ask for your message to be deleted at any time."
               />
             </li>
           </ul>
@@ -188,7 +194,10 @@ export default function ConfidentialitePage() {
               <T fr="Plunk (Union européenne) — acheminement des emails du formulaire de contact ;" en="Plunk (European Union) — delivery of contact form emails;" />
             </li>
             <li>
-              <T fr="Upstash et Neon — bases de données des statistiques de visite ;" en="Upstash and Neon — databases for visit statistics;" />
+              <T fr="Neon — base de données du site (demandes de contact, statistiques de visite) ;" en="Neon — website database (contact requests, visit statistics);" />
+            </li>
+            <li>
+              <T fr="Upstash — stockage temporaire des statistiques de visite ;" en="Upstash — temporary storage of visit statistics;" />
             </li>
             <li>
               <T fr="Cloudflare Inc. (États-Unis) — stockage des images du site." en="Cloudflare Inc. (United States) — storage of the site's images." />

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { CONTACT } from "@/lib/site";
 import { sendContactEmail } from "@/lib/mailer";
+import { contactRequests } from "@/lib/repositories/contactRequests";
 import { getClientIp, rateLimit, tooManyRequests } from "@/lib/rateLimit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -59,11 +60,27 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Champs invalides" }, { status: 400 });
   }
 
-  try {
-    await sendContactEmail(process.env.CONTACT_TO_EMAIL || CONTACT.email, contact);
-  } catch (err) {
-    console.error("Échec de l'envoi du message de contact", err);
+  // Enregistrement en base (consultable dans /admin/contacts) et notification par email,
+  // en parallèle. Le message n'est perdu que si les deux échouent.
+  const [stored, emailed] = await Promise.allSettled([
+    contactRequests.create(contact),
+    sendContactEmail(process.env.CONTACT_TO_EMAIL || CONTACT.email, contact),
+  ]);
+  if (stored.status === "rejected") {
+    console.error("Échec de l'enregistrement de la demande de contact", stored.reason);
+  }
+  if (emailed.status === "rejected") {
+    console.error("Échec de l'envoi du message de contact", emailed.reason);
+  }
+  if (stored.status === "rejected" && emailed.status === "rejected") {
     return NextResponse.json({ error: "Envoi impossible" }, { status: 502 });
+  }
+
+  // La base vient d'être sollicitée : on en profite pour appliquer la durée de conservation.
+  if (stored.status === "fulfilled") {
+    await contactRequests.purgeExpired().catch((err) => {
+      console.error("Échec de la purge des demandes de contact", err);
+    });
   }
 
   return NextResponse.json({ success: true });

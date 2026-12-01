@@ -150,8 +150,8 @@ export default function ContactForm() {
           </label>
           <p className={styles.privacyNotice}>
             {t(
-              "Vos informations servent uniquement à répondre à votre demande. Elles nous sont transmises par email et ne sont pas conservées sur le site. Pour en savoir plus et exercer vos droits, consultez notre ",
-              "Your information is used solely to respond to your request. It is sent to us by email and is not stored on the website. To learn more and exercise your rights, see our ",
+              "Vos informations servent uniquement à traiter votre demande. Elles nous sont transmises par email et enregistrées dans notre espace d'administration sécurisé, puis effacées 3 ans au plus après notre dernier échange. Pour en savoir plus et exercer vos droits, consultez notre ",
+              "Your information is used solely to handle your request. It is sent to us by email and stored in our secure administration area, then deleted at most 3 years after our last exchange. To learn more and exercise your rights, see our ",
             )}
             <Link href="/confidentialite">
               {t("politique de confidentialité", "privacy policy")}
