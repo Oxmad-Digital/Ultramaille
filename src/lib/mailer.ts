@@ -1,17 +1,62 @@
-import { Resend } from "resend";
+// Envoi des emails transactionnels via Plunk (https://docs.useplunk.com).
+// API HTTP directe : pas de SDK officiel, un simple fetch suffit.
 
-const FROM_ADDRESS = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
+const PLUNK_API_URL = (process.env.PLUNK_API_URL || "https://next-api.useplunk.com").replace(/\/+$/, "");
+const FROM_NAME = "Ultramaille";
 
-export async function sendPasswordResetEmail(to: string, resetUrl: string) {
-  const apiKey = process.env.RESEND_API_KEY;
+type SendOptions = {
+  to: string;
+  subject: string;
+  html: string;
+  replyTo?: string;
+};
+
+type PlunkErrorBody = {
+  error?: { message?: string; code?: string; errors?: { field?: string; message?: string }[] };
+};
+
+async function sendEmail({ to, subject, html, replyTo }: SendOptions) {
+  const apiKey = process.env.PLUNK_SECRET_KEY;
   if (!apiKey) {
-    throw new Error("RESEND_API_KEY manquant dans les variables d'environnement");
+    throw new Error("PLUNK_SECRET_KEY manquant dans les variables d'environnement");
+  }
+  const fromEmail = process.env.PLUNK_FROM_EMAIL;
+  if (!fromEmail) {
+    throw new Error("PLUNK_FROM_EMAIL manquant dans les variables d'environnement");
   }
 
-  const resend = new Resend(apiKey);
+  const res = await fetch(`${PLUNK_API_URL}/v1/send`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      to,
+      from: { name: FROM_NAME, email: fromEmail },
+      subject,
+      body: html,
+      ...(replyTo ? { reply: replyTo } : {}),
+      // Emails purement transactionnels : ne pas abonner le destinataire aux campagnes.
+      subscribed: false,
+    }),
+  });
 
-  await resend.emails.send({
-    from: `Ultramaille <${FROM_ADDRESS}>`,
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try {
+      const data = (await res.json()) as PlunkErrorBody;
+      const fields = data.error?.errors?.map((e) => `${e.field}: ${e.message}`).join(", ");
+      detail = [data.error?.code, data.error?.message, fields].filter(Boolean).join(" — ") || detail;
+    } catch {
+      // Corps non JSON : on garde le code HTTP.
+    }
+    throw new Error(`Plunk : ${detail}`);
+  }
+}
+
+export async function sendPasswordResetEmail(to: string, resetUrl: string) {
+  await sendEmail({
     to,
     subject: "Réinitialisation du mot de passe admin",
     html: `
@@ -40,20 +85,14 @@ export type ContactMessage = {
 };
 
 export async function sendContactEmail(to: string, contact: ContactMessage) {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    throw new Error("RESEND_API_KEY manquant dans les variables d'environnement");
-  }
-
-  const resend = new Resend(apiKey);
   const row = (label: string, value: string) =>
     value ? `<p><strong>${label} :</strong> ${escapeHtml(value)}</p>` : "";
 
-  const { error } = await resend.emails.send({
-    from: `Ultramaille <${FROM_ADDRESS}>`,
+  await sendEmail({
     to,
     replyTo: contact.email,
-    subject: `Nouveau message via le site — ${contact.name}`,
+    // L'API Plunk refuse les retours à la ligne dans le sujet.
+    subject: `Nouveau message via le site — ${contact.name.replace(/[\r\n]+/g, " ")}`,
     html: `
       ${row("Nom", contact.name)}
       ${row("Société", contact.company)}
@@ -63,22 +102,12 @@ export async function sendContactEmail(to: string, contact: ContactMessage) {
       <p style="white-space: pre-wrap">${escapeHtml(contact.message)}</p>
     `,
   });
-  if (error) {
-    throw new Error(`Resend : ${error.message}`);
-  }
 }
 
 export async function sendInvitationEmail(to: string, inviteUrl: string, role: "admin" | "member") {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    throw new Error("RESEND_API_KEY manquant dans les variables d'environnement");
-  }
-
-  const resend = new Resend(apiKey);
   const roleLabel = role === "admin" ? "administrateur" : "membre";
 
-  await resend.emails.send({
-    from: `Ultramaille <${FROM_ADDRESS}>`,
+  await sendEmail({
     to,
     subject: "Invitation à rejoindre l'administration Ultramaille",
     html: `

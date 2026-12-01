@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     const origin = process.env.NEXTAUTH_URL || new URL(request.url).origin;
     const resetUrl = `${origin}/admin/reset-password?token=${rawToken}`;
 
-    // Après la réponse : l'appel à Resend (plusieurs centaines de ms) ne doit pas
+    // Après la réponse : l'appel à Plunk (plusieurs centaines de ms) ne doit pas
     // allonger le temps de réponse des seuls comptes existants.
     after(async () => {
       try {
