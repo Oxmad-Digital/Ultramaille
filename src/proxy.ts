@@ -54,7 +54,10 @@ export async function proxy(request: NextRequest) {
     pathname === "/maintenance" ||
     pathname === "/robots.txt" ||
     pathname === "/sitemap.xml" ||
-    pathname.startsWith("/api/auth")
+    pathname.startsWith("/api/auth") ||
+    // Appels machine (ERP Oxmad, tâches planifiées) : protégés par jeton, jamais en maintenance.
+    pathname.startsWith("/api/oxmad/") ||
+    pathname.startsWith("/api/cron/")
   ) {
     return NextResponse.next();
   }

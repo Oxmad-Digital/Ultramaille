@@ -35,3 +35,12 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 # Ultramaille
+
+## Suivi de consommation (ERP Oxmad Digital)
+
+L'ERP de l'agence relève chaque nuit `GET https://www.ultramaille.com/api/oxmad/usage?month=AAAA-MM` (en-tête `Authorization: Bearer $OXMAD_USAGE_TOKEN`) et reçoit `{ month, visits, emails }` :
+
+- **visits** : visiteurs uniques par jour, additionnés sur le mois, même définition que la page Statistiques de l'admin (instantané nocturne + tampon Redis, la base Neon n'est pas réveillée). Jours en UTC, car le hash visiteur change à chaque jour UTC.
+- **emails** : e-mails acceptés par Plunk dans le mois (UTC), comptés dans Redis (`usage:emails:AAAA-MM`, conservé 400 jours) après chaque envoi réussi. Aucun destinataire n'est stocké.
+
+La route répond même en maintenance. Mise en place : ERP → fiche du projet → **Type et quotas** → « Route d'usage du site » (`https://www.ultramaille.com/api/oxmad/usage`, avec le `www`), puis **Copier le jeton du site** et le coller dans `OXMAD_USAGE_TOKEN` sur Vercel (production).

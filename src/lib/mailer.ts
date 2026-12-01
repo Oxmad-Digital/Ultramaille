@@ -1,6 +1,8 @@
 // Envoi des emails transactionnels via Plunk (https://docs.useplunk.com).
 // API HTTP directe : pas de SDK officiel, un simple fetch suffit.
 
+import { recordEmailSent } from "@/lib/usage";
+
 const PLUNK_API_URL = (process.env.PLUNK_API_URL || "https://next-api.useplunk.com").replace(/\/+$/, "");
 const FROM_NAME = "Ultramaille";
 
@@ -53,6 +55,9 @@ async function sendEmail({ to, subject, html, replyTo }: SendOptions) {
     }
     throw new Error(`Plunk : ${detail}`);
   }
+
+  // Compteur mensuel lu par l'ERP Oxmad : un échec ici ne doit pas faire échouer l'envoi.
+  await recordEmailSent().catch((err) => console.error("[usage] compteur e-mails", err));
 }
 
 export async function sendPasswordResetEmail(to: string, resetUrl: string) {
