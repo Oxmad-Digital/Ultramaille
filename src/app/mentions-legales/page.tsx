@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import T from "@/components/T";
@@ -74,9 +75,17 @@ export default function MentionsLegalesPage() {
           </h2>
           <p>
             <T
-              fr="Le site est hébergé par un prestataire d'hébergement cloud garantissant la disponibilité et la sécurité des données hébergées. Les coordonnées de l'hébergeur peuvent être communiquées sur demande auprès de l'éditeur du site."
-              en="The website is hosted by a cloud hosting provider ensuring the availability and security of the hosted data. The host's contact details can be provided upon request to the site's publisher."
+              fr="Le site est hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — "
+              en="The website is hosted by Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, United States — "
             />
+            <a href="https://vercel.com" target="_blank" rel="noopener noreferrer">
+              vercel.com
+            </a>
+            <T fr=". Contact : " en=". Contact: " />
+            <a href="https://vercel.com/help" target="_blank" rel="noopener noreferrer">
+              vercel.com/help
+            </a>
+            .
           </p>
         </div>
 
@@ -98,10 +107,13 @@ export default function MentionsLegalesPage() {
           </h2>
           <p>
             <T
-              fr="Les informations recueillies via les formulaires de ce site (notamment le formulaire de contact) sont destinées exclusivement à ULTRAMAILLE S.A et sont utilisées dans le cadre strict du traitement de votre demande. Conformément à la réglementation applicable en matière de protection des données, vous disposez d'un droit d'accès, de rectification et de suppression des données vous concernant, que vous pouvez exercer en nous contactant à l'adresse : "
-              en="Information collected via the forms on this site (in particular the contact form) is intended exclusively for ULTRAMAILLE S.A and is used strictly to process your request. In accordance with applicable data protection regulations, you have the right to access, rectify and delete data concerning you, which you may exercise by contacting us at: "
+              fr="Les données personnelles collectées sur ce site, leurs finalités, leurs durées de conservation et la manière d'exercer vos droits sont décrites dans notre "
+              en="The personal data collected on this site, the purposes, the retention periods and how to exercise your rights are described in our "
             />
-            <a href="mailto:contact@ultramaille.com">contact@ultramaille.com</a>.
+            <Link href="/confidentialite">
+              <T fr="politique de confidentialité" en="privacy policy" />
+            </Link>
+            .
           </p>
         </div>
 
@@ -111,8 +123,8 @@ export default function MentionsLegalesPage() {
           </h2>
           <p>
             <T
-              fr="Ce site peut utiliser des cookies techniques nécessaires à son bon fonctionnement. Aucun cookie de suivi publicitaire n'est déposé sans votre consentement. Vous pouvez à tout moment configurer votre navigateur pour refuser les cookies."
-              en="This site may use technical cookies necessary for its proper functioning. No advertising tracking cookie is placed without your consent. You may configure your browser at any time to refuse cookies."
+              fr="La partie publique du site ne dépose aucun cookie, ni publicitaire, ni de mesure d'audience. Seul l'espace d'administration utilise un cookie de session strictement nécessaire à la connexion."
+              en="The public part of the site sets no cookies, whether for advertising or audience measurement. Only the administration area uses a session cookie strictly necessary for login."
             />
           </p>
         </div>

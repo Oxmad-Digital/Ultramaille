@@ -55,7 +55,7 @@ export async function POST(request: Request) {
     message: field(body.message, MAX.message, true),
   };
 
-  if (!contact.name || !contact.message || !EMAIL_RE.test(contact.email) || body.consent !== true) {
+  if (!contact.name || !contact.message || !EMAIL_RE.test(contact.email)) {
     return NextResponse.json({ error: "Champs invalides" }, { status: 400 });
   }
 

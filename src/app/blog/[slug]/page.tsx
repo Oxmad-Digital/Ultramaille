@@ -108,8 +108,8 @@ export default async function BlogArticlePage({
           publishedAt: article.publishedAt ? new Date(article.publishedAt).toISOString() : "",
         }}
         body={{
-          fr: <ArticleBody content={article.content?.fr ?? ""} />,
-          en: <ArticleBody content={article.content?.en || article.content?.fr || ""} />,
+          fr: <ArticleBody content={article.content?.fr ?? ""} lang="fr" />,
+          en: <ArticleBody content={article.content?.en || article.content?.fr || ""} lang="en" />,
         }}
       />
       <Footer />

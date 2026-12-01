@@ -185,25 +185,16 @@ textarea.input {
   resize: vertical;
 }
 
-.consentField {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  cursor: pointer;
-}
-
-.consentCheckbox {
-  margin-top: 4px;
-  width: 17px;
-  height: 17px;
-  accent-color: var(--utm-gold);
-  flex: none;
-}
-
-.consentText {
+.privacyNotice {
+  margin: 0;
   font-size: 13px;
   line-height: 1.6;
   color: rgba(19, 36, 58, 0.62);
+}
+
+.privacyNotice a {
+  color: inherit;
+  text-decoration: underline;
 }
 
 .submitButton {
@@ -341,6 +332,52 @@ textarea.input {
   filter: grayscale(1) contrast(1.05) brightness(0.92);
 }
 
+.mapPlaceholder {
+  height: clamp(360px, 46vw, 560px);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 clamp(22px, 6vw, 96px);
+  background:
+    radial-gradient(circle at 70% 45%, rgba(224, 163, 56, 0.16), transparent 42%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 48px),
+    var(--utm-navy);
+}
+
+.mapLoadButton {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-hanken-grotesk), sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--utm-navy);
+  background: var(--utm-gold);
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 26px;
+  cursor: pointer;
+}
+
+.mapLoadButton:focus-visible {
+  outline: 2px solid var(--utm-cream-2);
+  outline-offset: 3px;
+}
+
+.mapLoadHint {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  opacity: 0.75;
+}
+
 .mapOverlay {
   position: absolute;
   inset: 0;
@@ -445,8 +482,14 @@ textarea.input {
     align-self: stretch;
     text-align: center;
   }
-  .mapIframe {
+  .mapIframe,
+  .mapPlaceholder {
     height: 320px;
+  }
+  .mapPlaceholder {
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 40px;
   }
   .mapOverlay {
     background: linear-gradient(180deg, rgba(15, 30, 48, 0.35) 0%, rgba(15, 30, 48, 0.92) 78%);

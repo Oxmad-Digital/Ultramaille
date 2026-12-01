@@ -1,10 +1,10 @@
 import { NextResponse, userAgent } from "next/server";
 import type { NextRequest } from "next/server";
 import crypto from "crypto";
-import { bufferView, utcDay } from "@/lib/stats/buffer";
+import { bufferView, dailySalt, utcDay } from "@/lib/stats/buffer";
 import { memoryRateLimit, tooManyRequests } from "@/lib/rateLimit";
 import { isTrackablePath } from "@/lib/site";
-import { signViewId, visitorPepper } from "@/lib/trackingToken";
+import { signViewId } from "@/lib/trackingToken";
 
 export async function POST(request: NextRequest) {
   const { isBot, device } = userAgent(request);
@@ -60,10 +60,11 @@ export async function POST(request: NextRequest) {
 
   const now = new Date();
   const day = utcDay(now);
-  const pepper = visitorPepper();
+  // L'IP ne sert qu'à ce calcul et n'est jamais stockée.
+  const salt = await dailySalt(day);
   const visitorHash = crypto
     .createHash("sha256")
-    .update(`${ip}|${request.headers.get("user-agent") ?? ""}|${day}|${pepper}`)
+    .update(`${ip}|${request.headers.get("user-agent") ?? ""}|${day}|${salt}`)
     .digest("hex")
     .slice(0, 32);
 

@@ -20,6 +20,7 @@ export const PUBLIC_PATHS = [
   "/blog",
   "/contact",
   "/mentions-legales",
+  "/confidentialite",
 ];
 
 export function isTrackablePath(path: string) {

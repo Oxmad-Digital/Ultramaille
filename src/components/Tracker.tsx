@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { isStatsOptedOut } from "@/lib/statsOptOut";
 
 function sendDuration(id: string, token: string, duration: number) {
   const payload = JSON.stringify({ id, token, duration });
@@ -21,7 +22,7 @@ export default function Tracker() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!pathname || pathname.startsWith("/admin")) return;
+    if (!pathname || pathname.startsWith("/admin") || isStatsOptedOut()) return;
 
     const payload = JSON.stringify({
       path: pathname,

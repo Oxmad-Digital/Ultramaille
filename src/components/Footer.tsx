@@ -67,6 +67,9 @@ export default function Footer() {
             <Link href="/mentions-legales" className={styles.bottomLink}>
               {t("Mentions légales", "Legal notice")}
             </Link>
+            <Link href="/confidentialite" className={styles.bottomLink}>
+              {t("Confidentialité", "Privacy")}
+            </Link>
             <Link href="/admin/login" className={styles.bottomLink}>
               {t("Espace admin", "Admin area")}
             </Link>

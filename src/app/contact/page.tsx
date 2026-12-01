@@ -3,6 +3,7 @@ import Image from "next/image";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ContactForm from "@/components/ContactForm";
+import MapEmbed from "@/components/MapEmbed";
 import T from "@/components/T";
 import styles from "./page.module.css";
 
@@ -100,11 +101,7 @@ export default function ContactPage() {
 
       <section className={styles.mapSection}>
         <div className={styles.mapWrap}>
-          <iframe
-            title="Carte Ultramaille — Antananarivo"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=47.54%2C-18.93%2C47.60%2C-18.88&layer=mapnik&marker=-18.9037%2C47.5687"
-            className={styles.mapIframe}
-          />
+          <MapEmbed />
           <div className={styles.mapOverlay} />
           <div className={styles.mapCard}>
             <div className={styles.mapCardEyebrow}>

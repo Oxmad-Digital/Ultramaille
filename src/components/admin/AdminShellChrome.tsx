@@ -27,12 +27,10 @@ export default function AdminShellChrome({
   showNewButton: boolean;
   children: ReactNode;
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
+  // Page sur laquelle le menu mobile a été ouvert : il se referme dès que l'URL change.
+  const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
+  const menuOpen = menuOpenOn === pathname;
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -43,7 +41,7 @@ export default function AdminShellChrome({
 
   return (
     <div className={`${styles.shell} ${menuOpen ? styles.menuOpen : ""}`}>
-      {menuOpen && <div className={styles.overlay} onClick={() => setMenuOpen(false)} />}
+      {menuOpen && <div className={styles.overlay} onClick={() => setMenuOpenOn(null)} />}
 
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
@@ -107,7 +105,7 @@ export default function AdminShellChrome({
             className={styles.menuToggle}
             aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={() => setMenuOpenOn(menuOpen ? null : pathname)}
           >
             <span className={styles.menuToggleBar} />
             <span className={styles.menuToggleBar} />

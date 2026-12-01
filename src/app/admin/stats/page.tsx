@@ -5,7 +5,7 @@ import StatsView, { type StatsPeriod } from "@/components/admin/StatsView";
 
 export const dynamic = "force-dynamic";
 
-const PERIODS: StatsPeriod[] = ["today", "month", "year", "all"];
+const PERIODS: StatsPeriod[] = ["today", "month", "quarter", "semester", "year", "all"];
 const DEFAULT_PERIOD: StatsPeriod = "year";
 
 export default async function AdminStatsPage({

@@ -39,8 +39,23 @@ FROM page_views
 WHERE day < $1
 GROUP BY GROUPING SETS ((day), (day, path), (day, referrer), (day, device_type), (day, country))`;
 
-// Nombre de jours gardés au détail dans l'instantané (fenêtre « 30 jours » + marge).
-const ROLLUP_DAYS = 35;
+// Durée de conservation des vues (recommandation CNIL pour la mesure d'audience) : les
+// lignes plus anciennes sont effacées, et disparaissent donc aussi du tableau de bord.
+const RETENTION_MONTHS = 25;
+const PURGE_VIEWS_SQL = "DELETE FROM page_views WHERE day < $1";
+// Compteurs anti-abus expirés (ils contiennent des IP et des emails).
+const PURGE_RATE_LIMITS_SQL = "DELETE FROM rate_limits WHERE expires_at < now()";
+
+function monthsBefore(day: string, n: number) {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() - n);
+  return d.toISOString().slice(0, 10);
+}
+
+// Nombre de jours gardés au détail dans l'instantané (fenêtre « 90 jours » + marge).
+const ROLLUP_DAYS = 95;
+// À incrémenter quand le format de l'instantané change : l'ancien est alors recalculé.
+export const ROLLUP_VERSION = 2;
 const MAX_REFERRERS = 200;
 
 function daysBefore(day: string, n: number) {
@@ -77,9 +92,11 @@ function buildRollup(rows: Row[], today: string): Rollup {
 
   const firstKept = daysBefore(today, ROLLUP_DAYS);
   const days: Record<string, Agg> = {};
+  const series: Record<string, [number, number]> = {};
   const months: Record<string, Agg> = {};
   for (const [day, agg] of byDay) {
     if (day >= firstKept) days[day] = agg;
+    series[day] = [agg.views, agg.visitors];
     const m = (months[day.slice(0, 7)] ??= emptyAgg());
     m.views += agg.views;
     m.visitors += agg.visitors;
@@ -97,12 +114,12 @@ function buildRollup(rows: Row[], today: string): Rollup {
   }
   for (const m of Object.values(months)) m.referrers = topCounts(m.referrers, MAX_REFERRERS);
 
-  return { generatedFor: today, days, months };
+  return { generatedFor: today, version: ROLLUP_VERSION, days, series, months };
 }
 
 export const pageViews = {
-  // Verse le tampon puis recalcule l'instantané : une seule requête HTTP vers Neon,
-  // donc un seul réveil de la base par nuit.
+  // Verse le tampon, purge les données échues puis recalcule l'instantané : une seule
+  // requête HTTP vers Neon, donc un seul réveil de la base par nuit.
   async persistAndRollup(
     views: BufferedView[],
     lateDurations: { id: string; duration: number }[],
@@ -120,8 +137,10 @@ export const pageViews = {
       created_at: new Date(v.ts).toISOString(),
     }));
 
-    const [[result], rollupRows] = await queryBatch([
+    const [[result], , , rollupRows] = await queryBatch([
       { text: PERSIST_SQL, params: [JSON.stringify(rows), JSON.stringify(lateDurations)] },
+      { text: PURGE_VIEWS_SQL, params: [monthsBefore(today, RETENTION_MONTHS)] },
+      { text: PURGE_RATE_LIMITS_SQL },
       { text: ROLLUP_SQL, params: [today] },
     ]);
 

@@ -9,10 +9,6 @@ function derivedKey(label: string) {
     .digest();
 }
 
-export function visitorPepper() {
-  return derivedKey("visitor-hash").toString("hex");
-}
-
 // Jeton renvoyé avec l'id d'une vue : prouve que l'appelant est celui qui l'a créée
 // (sans lui, n'importe qui pourrait écraser la durée de n'importe quelle vue).
 export function signViewId(id: string) {

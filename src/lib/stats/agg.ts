@@ -33,7 +33,9 @@ export type BufferedView = {
 // le lit sans réveiller la base. Ne contient que des jours complets (< generatedFor).
 export type Rollup = {
   generatedFor: string; // jour (UTC) de génération ; les données s'arrêtent la veille
-  days: Record<string, Agg>; // derniers jours seulement (fenêtre « 30 jours »)
+  version?: number; // format de l'instantané (absent : ancien format, recalculé à la lecture)
+  days: Record<string, Agg>; // derniers jours seulement (fenêtres « 30 / 90 jours »)
+  series: Record<string, [number, number]>; // jour -> [vues, visiteurs], tout l'historique
   months: Record<string, Agg>; // 'YYYY-MM' -> agrégat, tout l'historique
 };
 

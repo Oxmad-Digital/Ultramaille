@@ -132,12 +132,61 @@
 }
 
 .content :global(.video-embed) iframe,
-.content :global([data-youtube-video]) iframe {
+.content :global([data-youtube-video]) iframe,
+.content :global(.video-embed) :global(.yt-facade),
+.content :global([data-youtube-video]) :global(.yt-facade) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
+  margin: 0;
+}
+
+/* Vidéo pas encore chargée (voir ArticleBody) : rien ne vient de YouTube avant le clic. */
+.content :global(.yt-facade),
+.content :global(.yt-frame) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 10px;
+  margin: 1.5em 0;
+}
+
+.content :global(.yt-facade) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  background: linear-gradient(160deg, var(--utm-navy-3), var(--utm-navy) 70%);
+  color: var(--utm-cream-2);
+  font-family: var(--font-hanken-grotesk), sans-serif;
+  font-size: 0.95rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.content :global(.yt-facade)::before {
+  content: "";
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--utm-gold)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' fill='%230f1e30'/%3E%3C/svg%3E")
+    center / 28px no-repeat;
+  transition: transform 0.2s ease;
+}
+
+.content :global(.yt-facade):hover::before {
+  transform: scale(1.08);
+}
+
+.content :global(.yt-facade):focus-visible {
+  outline: 2px solid var(--utm-gold);
+  outline-offset: 3px;
 }
 
 .content blockquote {

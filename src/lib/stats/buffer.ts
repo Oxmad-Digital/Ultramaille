@@ -1,5 +1,6 @@
+import crypto from "crypto";
 import { redis } from "@/lib/redis";
-import { pageViews } from "@/lib/repositories/pageViews";
+import { pageViews, ROLLUP_VERSION } from "@/lib/repositories/pageViews";
 import type { BufferedView, Rollup } from "./agg";
 
 // Tampon des pages vues dans Redis (Upstash) : le suivi n'écrit jamais en base, ce qui
@@ -20,6 +21,25 @@ const LOCK = "stats:flush:lock";
 
 export function utcDay(d = new Date()) {
   return d.toISOString().slice(0, 10);
+}
+
+// Sel du jour pour l'identifiant de visiteur : aléatoire, partagé entre instances, et
+// détruit par Redis deux jours plus tard. Une fois la journée passée, plus personne (pas
+// même avec les secrets du site) ne peut relier un identifiant à une IP.
+const SALT_TTL_S = 2 * 24 * 60 * 60;
+let saltCache: { day: string; salt: string } | null = null;
+
+export async function dailySalt(day: string) {
+  if (saltCache?.day === day) return saltCache.salt;
+  const key = `stats:salt:${day}`;
+  const [, salt] = await redis()
+    .pipeline()
+    .set(key, crypto.randomBytes(32).toString("hex"), { nx: true, ex: SALT_TTL_S })
+    .get(key)
+    .exec<[unknown, string | null]>();
+  if (!salt) throw new Error("Sel du jour introuvable dans Redis");
+  saltCache = { day, salt };
+  return salt;
 }
 
 export async function bufferView(view: Omit<BufferedView, "duration">) {
@@ -72,6 +92,14 @@ function parseRollup(raw: string | null): Rollup | null {
   }
 }
 
+// Remplace l'instantané seulement s'il n'a pas changé depuis sa lecture : un flush
+// nocturne terminé entre-temps (instantané plus récent, tampon vidé) n'est pas écrasé.
+const REPLACE_ROLLUP_SCRIPT = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  redis.call('SET', KEYS[1], ARGV[2])
+end
+return 1`;
+
 // Lecture pour le tableau de bord : instantané + toutes les vues pas encore reflétées
 // dedans (tampon courant et éventuel flush resté en suspens). Aucun accès à la base,
 // sauf la toute première fois, tant qu'aucun instantané n'existe.
@@ -90,6 +118,11 @@ export async function readStats(): Promise<{ rollup: Rollup; pending: BufferedVi
     rollup = await pageViews.rollup(utcDay());
     // NX : ne pas écraser un instantané posé entre-temps par le flush nocturne.
     await redis().set(ROLLUP, JSON.stringify(rollup), { nx: true });
+  } else if (rollup.version !== ROLLUP_VERSION) {
+    // Instantané d'un format plus ancien : recalculé une fois.
+    // Même date de génération pour rester cohérent avec le tampon en attente.
+    rollup = await pageViews.rollup(rollup.generatedFor);
+    await redis().eval(REPLACE_ROLLUP_SCRIPT, [ROLLUP], [rawRollup!, JSON.stringify(rollup)]);
   }
 
   const views = new Map([...parseViews(fbuf), ...parseViews(buf)]);

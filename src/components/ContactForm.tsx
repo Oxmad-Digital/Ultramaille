@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useLanguage } from "@/lib/language-context";
 import styles from "@/app/contact/page.module.css";
 
@@ -27,7 +28,6 @@ export default function ContactForm() {
           email: data.get("email"),
           phone: data.get("tel"),
           message: data.get("message"),
-          consent: data.get("consent") === "on",
           website: data.get("website"),
         }),
       });
@@ -148,15 +148,16 @@ export default function ContactForm() {
               )}
             />
           </label>
-          <label className={styles.consentField}>
-            <input type="checkbox" name="consent" required className={styles.consentCheckbox} />
-            <span className={styles.consentText}>
-              {t(
-                "En soumettant ce formulaire, j'accepte que les informations saisies soient exploitées dans le cadre strict de ma demande, conformément au RGPD.",
-                "By submitting this form, I agree that the information entered will be used solely to process my request, in accordance with the GDPR.",
-              )}
-            </span>
-          </label>
+          <p className={styles.privacyNotice}>
+            {t(
+              "Vos informations servent uniquement à répondre à votre demande. Elles nous sont transmises par email et ne sont pas conservées sur le site. Pour en savoir plus et exercer vos droits, consultez notre ",
+              "Your information is used solely to respond to your request. It is sent to us by email and is not stored on the website. To learn more and exercise your rights, see our ",
+            )}
+            <Link href="/confidentialite">
+              {t("politique de confidentialité", "privacy policy")}
+            </Link>
+            .
+          </p>
           {error && (
             <p role="alert" className={styles.formError}>
               {error}

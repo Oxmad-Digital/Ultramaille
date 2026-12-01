@@ -2,25 +2,20 @@ import styles from "./StatsView.module.css";
 import DailyTrafficChart from "./DailyTrafficChart";
 import MagnitudeBarList from "./MagnitudeBarList";
 import StatsWorldMap from "./StatsWorldMap";
-import { countryLabel } from "@/lib/country-label";
+import CountryList from "./CountryList";
 import Link from "next/link";
 
-export type StatsPeriod = "today" | "month" | "year" | "all";
-type Bucket = "hour" | "day" | "month" | "year";
+export type StatsPeriod = "today" | "month" | "quarter" | "semester" | "year" | "all";
+type Bucket = "hour" | "day";
 
 const PERIOD_OPTIONS: { value: StatsPeriod; label: string; kpi: string }[] = [
   { value: "today", label: "Aujourd'hui", kpi: "aujourd'hui" },
   { value: "month", label: "30 jours", kpi: "30 j" },
+  { value: "quarter", label: "90 jours", kpi: "90 j" },
+  { value: "semester", label: "6 mois", kpi: "6 mois" },
   { value: "year", label: "12 mois", kpi: "12 mois" },
   { value: "all", label: "Tout", kpi: "total" },
 ];
-
-const CHART_TITLES: Record<Bucket, string> = {
-  hour: "Trafic par heure (UTC)",
-  day: "Trafic quotidien",
-  month: "Trafic mensuel",
-  year: "Trafic annuel",
-};
 
 type DailyPoint = { day: string; views: number; visitors: number };
 type TopPage = { path: string; views: number };
@@ -74,7 +69,7 @@ export default function StatsView({
   period: StatsPeriod;
 }) {
   const avgPerDay = rangeDays > 0 ? Math.round(totalViews / rangeDays) : 0;
-  const current = PERIOD_OPTIONS.find((o) => o.value === period) ?? PERIOD_OPTIONS[2];
+  const current = PERIOD_OPTIONS.find((o) => o.value === period) ?? PERIOD_OPTIONS.find((o) => o.value === "year")!;
 
   return (
     <div className={styles.wrap}>
@@ -112,7 +107,6 @@ export default function StatsView({
       </div>
 
       <div className={styles.card}>
-        <div className={styles.cardTitle}>{CHART_TITLES[bucket]}</div>
         <DailyTrafficChart daily={daily} bucket={bucket} />
       </div>
 
@@ -146,9 +140,7 @@ export default function StatsView({
       <div className={styles.card}>
         <div className={styles.cardTitle}>Origine géographique</div>
         <div className={styles.geoLayout}>
-          <MagnitudeBarList
-            items={topCountries.slice(0, 10).map((c) => ({ label: countryLabel(c.country), value: c.views }))}
-          />
+          <CountryList countries={topCountries} />
           <StatsWorldMap countries={topCountries} />
         </div>
       </div>
